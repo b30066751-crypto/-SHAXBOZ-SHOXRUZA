@@ -15,16 +15,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Export Templates
+      - name: Setup Export Templates & Keystore
         run: |
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable
           mv /root/.local/share/godot/export_templates/4.3.stable/* ~/.local/share/godot/export_templates/4.3.stable/ || true
+          mkdir -p ~/.android
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
 
-      - name: Create builds directory
-        run: mkdir -p build/android
-
-      - name: Export Android APK
-        run: godot --headless --verbose --export-debug "Android" build/android/shoxruza-shaxboz.apk
+      - name: Import Project & Export APK
+        run: |
+          mkdir -p build/android
+          godot --headless --import
+          godot --headless --verbose --export-debug "Android" build/android/shoxruza-shaxboz.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
